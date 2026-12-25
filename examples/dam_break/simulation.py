@@ -11,9 +11,11 @@ from solver.apic import SolverAPIC
 from solver.pbf import SolverPBF
 from solver.sph.solver_dfsph import SolverDFSPH
 from solver.sph.solver_wcsph import SolverWCSPH
+from solver.sph.solver_ivpsph import SolverIVPSPH
 
 
-SOLVERS = {"apic": SolverAPIC, "wcsph": SolverWCSPH, "dfsph": SolverDFSPH, "pbf": SolverPBF}
+SOLVERS = {"apic": SolverAPIC, "wcsph": SolverWCSPH, "dfsph": SolverDFSPH,
+           "pbf": SolverPBF, "ivpsph": SolverIVPSPH}
 
 
 @wp.kernel
@@ -57,7 +59,13 @@ class DamBreakSimulation:
     def __init__(self, scene, method, device="cuda:0", substeps=4, voxel_size=None,
                  enable_projection=True, *, wcsph_stiffness=250000.0,
                  wcsph_viscosity=1.0e-6, wcsph_smoothing_length_coff=2.0,
-                 wcsph_clamp_negative_pressure=True):
+                 wcsph_clamp_negative_pressure=True, ivpsph_omega=10.0,
+                 ivpsph_density_tolerance=1.0e-3, ivpsph_max_outer_iterations=50,
+                 ivpsph_cg_relative_tolerance=1.0e-4, ivpsph_max_cg_iterations=100,
+                 ivpsph_cfl_factor=0.4, ivpsph_use_cuda_graph=True, ivpsph_cg_batch_size=4):
+        if method == "ivpsph" and (not math.isfinite(ivpsph_cfl_factor) or not 0 < ivpsph_cfl_factor <= 1):
+            raise ValueError("IVPSPH CFL factor must be finite and in (0, 1]")
+        self.ivpsph_cfl_factor = ivpsph_cfl_factor
         if method == "wcsph":
             for name, value in (("stiffness", wcsph_stiffness),
                                 ("smoothing_length_coff", wcsph_smoothing_length_coff)):
@@ -85,6 +93,8 @@ class DamBreakSimulation:
             # No legacy x100 coordinate conversion or 0.8 mass multiplier is used here.
             self.material = {"rest_density": scene.spec.density, "surface_tension": 0.0,
                              "viscosity": 1.0e-6}
+            if method == "ivpsph":
+                del self.material["surface_tension"]
             if method == "wcsph":
                 self.material.update(stiffness=wcsph_stiffness, exponent=7.0,
                                      viscosity=wcsph_viscosity)
@@ -106,6 +116,18 @@ class DamBreakSimulation:
                 clamp_eps=1.0e-3, grid_capacity_ratio=16.0,
                 enable_projection=enable_projection, wall_friction=0.0,
                 projection_tol=1.0e-6, projection_max_iters=1000,
+            )
+        elif method == "ivpsph":
+            config = SolverIVPSPH.Config(
+                particle_length=scene.spacing, smoothing_length_coff=2.0,
+                bound_lo=scene.spec.bound_lo, bound_hi=scene.spec.bound_hi,
+                boundary_density=scene.spec.density, omega=ivpsph_omega,
+                density_tolerance=ivpsph_density_tolerance,
+                max_outer_iterations=ivpsph_max_outer_iterations,
+                cg_relative_tolerance=ivpsph_cg_relative_tolerance,
+                max_cg_iterations=ivpsph_max_cg_iterations,
+                use_cuda_graph=ivpsph_use_cuda_graph,
+                cg_batch_size=ivpsph_cg_batch_size,
             )
         else:
             bounds = dict(bound_width=scene.spec.bound_hi[0], bound_height=scene.spec.bound_hi[1],
@@ -177,9 +199,17 @@ class DamBreakSimulation:
                     viscosity = self.material["viscosity"]
                     if viscosity > 0.0:
                         limit = min(limit, 0.025 * self.solver.smoothing_length**2 / viscosity)
+                elif self.method == "ivpsph" and speed > 0.0:
+                    limit = min(limit, self.ivpsph_cfl_factor * self.solver.smoothing_length / speed)
                 elif speed > 0.0:
                     limit = min(limit, 0.4 * self.scene.spacing / speed)
-                dt = min(remaining, limit)
+                # A density-drift displacement is divided by dt in IVPSPH. Avoid
+                # an arbitrarily short final slice by sharing the remaining time.
+                # Remove roundoff at integer ratios (e.g. 3.0000000000000004),
+                # which otherwise adds an unintended fifth base substep.
+                ratio = remaining / limit
+                dt = (remaining / max(1, math.ceil(ratio - 1.0e-12 * max(1.0, ratio)))
+                      if self.method == "ivpsph" else min(remaining, limit))
                 if dt < 1.0e-10 or steps >= 4096:
                     raise RuntimeError("CFL step cannot safely complete this frame")
                 self._substep(dt)
@@ -214,6 +244,12 @@ class DamBreakSimulation:
                 raise RuntimeError("Non-finite density")
             result.update(density_mean=float(rho.mean()), density_min=float(rho.min()),
                           density_max=float(rho.max()))
+            if self.method == "ivpsph":
+                result.update(projection_outer_iterations=self.solver.last_outer_iterations,
+                              projection_cg_iterations=self.solver.last_cg_iterations,
+                              predicted_density_error=self.solver.last_density_error,
+                              projection_converged=self.solver.last_converged,
+                              projection_cg_converged=self.solver.last_cg_converged)
             if self.method == "wcsph":
                 pressure = self.state_0.sph.pressure.numpy()
                 if not np.isfinite(pressure).all():
@@ -235,7 +271,11 @@ class DamBreakSimulation:
             raise RuntimeError(f"Non-finite particle state at frame {self.frame}")
 
     def report(self):
-        return dict(method=self.method, config=asdict(self.solver.config), material=self.material,
+        result = dict(method=self.method, config=asdict(self.solver.config), material=self.material,
                     frame_dt=self.frame_dt, base_substeps=self.substeps,
                     time_step="fixed" if self.method in ("apic", "pbf") else "CFL, complete frame",
-                    solver_execution="plain launches")
+                    solver_execution=("CUDA projection and batched CG graph" if getattr(self.solver, "cuda_graph_enabled", False)
+                                      else "plain launches"))
+        if self.method == "ivpsph":
+            result.update(cfl_factor=self.ivpsph_cfl_factor, cfl_length="kernel support radius")
+        return result

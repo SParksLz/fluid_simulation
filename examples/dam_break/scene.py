@@ -1,6 +1,6 @@
 """Canonical dam-break particle specifications, taken from the APIC demo."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import hashlib
 
 import numpy as np
@@ -17,6 +17,7 @@ class SceneSpec:
     gravity: tuple = (0.0, 0.0, -10.0)
     fps: float = 60.0
     target_count: int = 400000
+    name: str = "standard"
 
 
 DEFAULT_SPEC = SceneSpec()
@@ -115,9 +116,27 @@ class ParticleScene:
         }
 
 
-def make_scene(particle_count=DEFAULT_SPEC.target_count):
-    spec = SceneSpec(target_count=int(particle_count))
-    return ParticleScene(spec, *spawn_wave_tank(
-        spec.bound_lo, spec.bound_hi, spec.target_count,
+SCENE_PRESETS = ("standard", "double", "tall")
+
+
+def make_scene(particle_count=DEFAULT_SPEC.target_count, preset="standard"):
+    if preset not in SCENE_PRESETS:
+        raise ValueError(f"Unknown dam-break scene: {preset}")
+    spec = SceneSpec(target_count=int(particle_count), name=preset)
+    if spec.target_count < 1:
+        raise ValueError("Target particle count must be positive")
+    if preset == "tall":
+        spec = replace(spec, bound_hi=(1.2, 0.28, 1.8), fill_x_frac=0.16, fill_z_frac=0.88)
+    elif preset == "double":
+        spec = replace(spec, fill_x_frac=0.22, fill_z_frac=0.65)
+    block = spawn_wave_tank(
+        spec.bound_lo, spec.bound_hi,
+        max(1, spec.target_count // 2) if preset == "double" else spec.target_count,
         spec.fill_x_frac, spec.fill_z_frac, spec.margin, spec.density,
-    ))
+    )
+    if preset == "double":
+        positions, *properties = block
+        reflected = positions.copy()
+        reflected[:, 0] *= -1.0
+        block = (np.concatenate((positions, reflected)), *properties)
+    return ParticleScene(spec, *block)

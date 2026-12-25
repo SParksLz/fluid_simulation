@@ -37,6 +37,10 @@ class SurfaceOutput:
         self.last_arrays = (None, None, None)
         self.parameters = {}
         self.frame_samples = []
+        self.extraction_count = 0
+        self._cuda_graphs = {}
+        self.cuda_graph_enabled = bool(self.enabled and sim.model.device.is_cuda
+                                       and getattr(args, "surface_cuda_graph", True))
         if self.enabled:
             if not sim.model.device.is_cuda:
                 raise ValueError("ParticleSurface requires CUDA; use --no-surface on CPU")
@@ -46,7 +50,7 @@ class SurfaceOutput:
             pad = 4.0 * voxel + radius
             extent = np.asarray(sim.scene.spec.bound_hi) - np.asarray(sim.scene.spec.bound_lo)
             estimated_cells = int(np.prod(np.ceil((extent + 2.0 * pad) / voxel)))
-            capacity = args.surface_max_grid_cells or max(8_000_000, int(1.5 * estimated_cells))
+            capacity = args.surface_max_grid_cells or max(1_000_000, int(1.5 * estimated_cells))
             # Match backup/examples/newton_apic_test.py's water appearance for every solver.
             self.parameters = dict(
                 voxel_size=voxel, max_grid_cells=capacity, kernel_radius=radius,
@@ -69,7 +73,7 @@ class SurfaceOutput:
             UsdGeom.SetStageMetersPerUnit(self.stage, 1.0)
             self.stage.SetDefaultPrim(UsdGeom.Xform.Define(self.stage, "/Fluid").GetPrim())
             self.stage.GetRootLayer().customLayerData = {
-                "solver": sim.method, "scene": "APIC dam-break specifications",
+                "solver": sim.method, "scene": f"{sim.scene.spec.name} dam-break specifications",
                 "initial_position_sha256": sim.scene.report()["initial_position_sha256"],
             }
             if self.enabled:
@@ -119,11 +123,26 @@ class SurfaceOutput:
 
     def extract(self):
         if self.enabled and self.last_extract_frame != self.sim.frame:
-            extraction = self.surface.extract(
-                self.sim.state_0.particle_q, self.sim.model.particle_radius,
-                compute_normals=True, particle_flags=self.sim.model.particle_flags,
-            )
+            positions = self.sim.state_0.particle_q
+            model = self.sim.model
+            if self.cuda_graph_enabled:
+                key = (positions.ptr, model.particle_radius.ptr, model.particle_flags.ptr)
+                cached = self._cuda_graphs.get(key)
+                if cached is None:
+                    with wp.ScopedCapture(device=model.device) as capture:
+                        extraction = self.surface.extract(
+                            positions, model.particle_radius, compute_normals=True,
+                            particle_flags=model.particle_flags)
+                    cached = (capture.graph, extraction)
+                    self._cuda_graphs[key] = cached
+                graph, extraction = cached
+                wp.capture_launch(graph)
+            else:
+                extraction = self.surface.extract(
+                    positions, model.particle_radius, compute_normals=True,
+                    particle_flags=model.particle_flags)
             self.last_arrays = extraction.to_arrays()
+            self.extraction_count += 1
             self.last_extract_frame = self.sim.frame
         return self.last_arrays
 
@@ -168,6 +187,8 @@ class SurfaceOutput:
 
     def report(self):
         return dict(enabled=self.enabled, parameters=self.parameters,
+                    cuda_graph=self.cuda_graph_enabled, extractions=self.extraction_count,
+                    final_triangles=(self.last_arrays[1].shape[0] // 3 if self.last_arrays[1] is not None else 0),
                     usd_path=str(self.usd_path) if self.usd_path else None,
                     usd_samples=self.samples, max_triangles=self.max_triangles,
                     frame_samples=self.frame_samples)

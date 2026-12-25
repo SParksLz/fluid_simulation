@@ -1,0 +1,346 @@
+{
+  "date": "2026-11-16",
+  "reference": {
+    "paper_doi": "10.1145/3829340.3842220",
+    "upstream": "https://github.com/medialab-ku/ImplicitVelocityProjection",
+    "revision": "6488b0bffbc944bcb87cae5574f8a0c5e67a25b2"
+  },
+  "tests": {
+    "primary": "Python 3.12.13 / Newton 1.7.0 / Warp 1.19.0",
+    "primary_tests_passed": 21,
+    "primary_command": "python -m unittest unit_test.unit_test_ivpsph unit_test.unit_test_dam_break -v",
+    "compatibility": "Python 3.13.5 / Newton 1.5.0 / Warp 1.16.0",
+    "compatibility_tests_passed": 11,
+    "compatibility_command": "python -m unittest unit_test.unit_test_ivpsph -v"
+  },
+  "runs": [
+    {
+      "scene": "standard",
+      "target_particles": 10000,
+      "actual_particles": 9936,
+      "completed_frames": 180,
+      "simulation_seconds": 3.0,
+      "finite_all_recorded_frames": true,
+      "converged_all_recorded_frames": true,
+      "frame_sampled_density_error_max": 0.0009987708848922083,
+      "frame_sampled_speed_max": 8.18515396118164,
+      "frame_sampled_outer_iterations_max": 3,
+      "frame_sampled_cg_iterations_max": 63,
+      "cg_converged_all_recorded_frames": true,
+      "total_substeps": 1203,
+      "elapsed_seconds": 120.73483629710972,
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      },
+      "config": {
+        "particle_length": 0.031569235026836395,
+        "smoothing_length_coff": 2.0,
+        "omega": 10.0,
+        "density_tolerance": 0.001,
+        "max_outer_iterations": 50,
+        "cg_relative_tolerance": 0.0001,
+        "cg_absolute_tolerance": 1e-12,
+        "max_cg_iterations": 100,
+        "diagonal_epsilon": 1e-06,
+        "neighbor_capacity": 64,
+        "bound_lo": [
+          -1.2,
+          -0.28,
+          0.0
+        ],
+        "bound_hi": [
+          1.2,
+          0.28,
+          1.2
+        ],
+        "boundary_particles": true,
+        "boundary_density": 1000.0,
+        "boundary_restitution": 0.0,
+        "fail_on_nonconvergence": true
+      },
+      "final_metrics": {
+        "frame": 180,
+        "simulation_time": 3.0,
+        "substeps": 5,
+        "total_substeps": 1203,
+        "finite": true,
+        "speed_max": 3.0463035106658936,
+        "height_mean": 0.1353359818458557,
+        "height_min": 0.015784617513418198,
+        "height_max": 0.4419806897640228,
+        "density_mean": 980.3702392578125,
+        "density_min": 318.3098449707031,
+        "density_max": 1033.7481689453125,
+        "projection_outer_iterations": 1,
+        "projection_cg_iterations": 19,
+        "predicted_density_error": 0.0008178556923613312,
+        "projection_converged": true,
+        "projection_cg_converged": true
+      },
+      "command": "python examples/dam_break/ivpsph.py --scene standard --particles 10000 --frames 180 --no-viewer --no-surface --metrics-every 1 --output-dir examples/dam_break/output/ivpsph_validation/standard_10k_cached"
+    },
+    {
+      "scene": "double",
+      "target_particles": 10000,
+      "actual_particles": 9900,
+      "completed_frames": 180,
+      "simulation_seconds": 3.0,
+      "finite_all_recorded_frames": true,
+      "converged_all_recorded_frames": true,
+      "frame_sampled_density_error_max": 0.0009989809196070778,
+      "frame_sampled_speed_max": 10.740211486816406,
+      "frame_sampled_outer_iterations_max": 3,
+      "frame_sampled_cg_iterations_max": 58,
+      "cg_converged_all_recorded_frames": true,
+      "total_substeps": 1056,
+      "elapsed_seconds": 118.50171092199162,
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      },
+      "config": {
+        "particle_length": 0.035285718739032745,
+        "smoothing_length_coff": 2.0,
+        "omega": 10.0,
+        "density_tolerance": 0.001,
+        "max_outer_iterations": 50,
+        "cg_relative_tolerance": 0.0001,
+        "cg_absolute_tolerance": 1e-12,
+        "max_cg_iterations": 100,
+        "diagonal_epsilon": 1e-06,
+        "neighbor_capacity": 64,
+        "bound_lo": [
+          -1.2,
+          -0.28,
+          0.0
+        ],
+        "bound_hi": [
+          1.2,
+          0.28,
+          1.2
+        ],
+        "boundary_particles": true,
+        "boundary_density": 1000.0,
+        "boundary_restitution": 0.0,
+        "fail_on_nonconvergence": true
+      },
+      "final_metrics": {
+        "frame": 180,
+        "simulation_time": 3.0,
+        "substeps": 5,
+        "total_substeps": 1056,
+        "finite": true,
+        "speed_max": 1.4719961881637573,
+        "height_mean": 0.1716669350862503,
+        "height_min": 0.017642859369516373,
+        "height_max": 0.4705592691898346,
+        "density_mean": 988.910888671875,
+        "density_min": 351.33282470703125,
+        "density_max": 1017.4398803710938,
+        "projection_outer_iterations": 1,
+        "projection_cg_iterations": 19,
+        "predicted_density_error": 0.0008583394750877632,
+        "projection_converged": true,
+        "projection_cg_converged": true
+      },
+      "command": "python examples/dam_break/ivpsph.py --scene double --particles 10000 --frames 180 --no-viewer --no-surface --metrics-every 1 --output-dir examples/dam_break/output/ivpsph_validation/double_10k_cached"
+    },
+    {
+      "scene": "tall",
+      "target_particles": 10000,
+      "actual_particles": 9600,
+      "completed_frames": 180,
+      "simulation_seconds": 3.0,
+      "finite_all_recorded_frames": true,
+      "converged_all_recorded_frames": true,
+      "frame_sampled_density_error_max": 0.0009975614187790545,
+      "frame_sampled_speed_max": 10.628636360168457,
+      "frame_sampled_outer_iterations_max": 3,
+      "frame_sampled_cg_iterations_max": 57,
+      "cg_converged_all_recorded_frames": true,
+      "total_substeps": 1510,
+      "elapsed_seconds": 121.34140620706603,
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      },
+      "config": {
+        "particle_length": 0.03124898113310337,
+        "smoothing_length_coff": 2.0,
+        "omega": 10.0,
+        "density_tolerance": 0.001,
+        "max_outer_iterations": 50,
+        "cg_relative_tolerance": 0.0001,
+        "cg_absolute_tolerance": 1e-12,
+        "max_cg_iterations": 100,
+        "diagonal_epsilon": 1e-06,
+        "neighbor_capacity": 64,
+        "bound_lo": [
+          -1.2,
+          -0.28,
+          0.0
+        ],
+        "bound_hi": [
+          1.2,
+          0.28,
+          1.8
+        ],
+        "boundary_particles": true,
+        "boundary_density": 1000.0,
+        "boundary_restitution": 0.0,
+        "fail_on_nonconvergence": true
+      },
+      "final_metrics": {
+        "frame": 180,
+        "simulation_time": 3.0,
+        "substeps": 6,
+        "total_substeps": 1510,
+        "finite": true,
+        "speed_max": 4.2927374839782715,
+        "height_mean": 0.14535214006900787,
+        "height_min": 0.015624490566551685,
+        "height_max": 0.8456777334213257,
+        "density_mean": 967.2896118164062,
+        "density_min": 318.30987548828125,
+        "density_max": 1046.746826171875,
+        "projection_outer_iterations": 2,
+        "projection_cg_iterations": 36,
+        "predicted_density_error": 0.0005710044625380458,
+        "projection_converged": true,
+        "projection_cg_converged": true
+      },
+      "command": "python examples/dam_break/ivpsph.py --scene tall --particles 10000 --frames 180 --no-viewer --no-surface --metrics-every 1 --output-dir examples/dam_break/output/ivpsph_validation/tall_10k_cached"
+    },
+    {
+      "scene": "standard",
+      "target_particles": 400000,
+      "actual_particles": 401856,
+      "completed_frames": 60,
+      "simulation_seconds": 1.0,
+      "finite_all_recorded_frames": true,
+      "converged_all_recorded_frames": true,
+      "frame_sampled_density_error_max": 0.0009950994320599266,
+      "frame_sampled_speed_max": 16.052135467529297,
+      "frame_sampled_outer_iterations_max": 3,
+      "frame_sampled_cg_iterations_max": 67,
+      "cg_converged_all_recorded_frames": true,
+      "total_substeps": 2576,
+      "elapsed_seconds": 155.47746582562104,
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      },
+      "config": {
+        "particle_length": 0.009019781835377216,
+        "smoothing_length_coff": 2.0,
+        "omega": 10.0,
+        "density_tolerance": 0.001,
+        "max_outer_iterations": 50,
+        "cg_relative_tolerance": 0.0001,
+        "cg_absolute_tolerance": 1e-12,
+        "max_cg_iterations": 100,
+        "diagonal_epsilon": 1e-06,
+        "neighbor_capacity": 64,
+        "bound_lo": [
+          -1.2,
+          -0.28,
+          0.0
+        ],
+        "bound_hi": [
+          1.2,
+          0.28,
+          1.2
+        ],
+        "boundary_particles": true,
+        "boundary_density": 1000.0,
+        "boundary_restitution": 0.0,
+        "fail_on_nonconvergence": true
+      },
+      "final_metrics": {
+        "frame": 60,
+        "simulation_time": 1.0,
+        "substeps": 36,
+        "total_substeps": 2576,
+        "finite": true,
+        "speed_max": 7.696651458740234,
+        "height_mean": 0.222873255610466,
+        "height_min": 0.004509890917688608,
+        "height_max": 1.1954901218414307,
+        "density_mean": 942.098876953125,
+        "density_min": 318.30987548828125,
+        "density_max": 1158.5584716796875,
+        "projection_outer_iterations": 1,
+        "projection_cg_iterations": 17,
+        "predicted_density_error": 0.0006060601495730283,
+        "projection_converged": true,
+        "projection_cg_converged": true
+      },
+      "command": "python examples/dam_break/ivpsph.py --scene standard --particles 400000 --frames 60 --no-viewer --no-surface --metrics-every 1 --output-dir examples/dam_break/output/ivpsph_validation/standard_400k"
+    }
+  ],
+  "limitations": [
+    "Experimental static box-volume boundary; not the paper's complete Bender et al. 2023 coupling.",
+    "Density error is the mean positive linearized prediction, not a bound on every particle or on integrated volume.",
+    "CSV diagnostics sample the last substep of each display frame; peaks below are over those frame samples.",
+    "Simultaneous GPU work makes elapsed times unsuitable as a performance benchmark.",
+    "The default 400k-particle case covers 1 second; long-term hydrostatic volume is not validated."
+  ],
+  "usd_checks": [
+    {
+      "file": "standard_surface.usdc",
+      "times": [
+        0.0,
+        3.0,
+        4.0
+      ],
+      "particle_count": 9936,
+      "finite": true,
+      "triangles": [
+        15000,
+        15224,
+        15552
+      ],
+      "valid_normals": true,
+      "material_bound": true
+    },
+    {
+      "file": "double_particles.usdc",
+      "times": [
+        0.0,
+        3.0,
+        4.0
+      ],
+      "particle_count": 980,
+      "finite": true
+    },
+    {
+      "file": "tall_particles.usdc",
+      "times": [
+        0.0,
+        3.0,
+        4.0
+      ],
+      "particle_count": 1104,
+      "finite": true
+    }
+  ],
+  "viewer_check": {
+    "frames": 3,
+    "particles": 9936,
+    "resolution": [
+      960,
+      540
+    ],
+    "rendered_blue_pixels": 280271,
+    "headless_opengl": true
+  }
+}

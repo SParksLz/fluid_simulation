@@ -1,6 +1,6 @@
 # Dam break（溃坝）
 
-`dam_break` 拼写正确。四种求解器使用同一份 APIC 左侧水柱场景；统一入口负责时间推进、查看、表面重建和 USD 动画。
+APIC、WCSPH、DFSPH、PBF、IVPSPH 五种求解器共用默认 APIC 左侧水柱场景；统一入口负责时间推进、查看、表面重建和 USD 动画。
 
 **APIC 和 DFSPH 仍在调整和验证中，尚不是最终版本。**
 
@@ -19,7 +19,7 @@
 | 静止密度 / 初速度 | `1000 kg/m³` / 零 |
 | 重力 | `(0, 0, -10) m/s²` |
 | 模拟帧率 / 默认帧数 | `60 fps` / `300`（5 秒） |
-| 基础子步 | `4`；WCSPH/DFSPH 可按 CFL 细分，完整推进每帧 |
+| 基础子步 | `4`；WCSPH/DFSPH/IVPSPH 可按 CFL 细分，完整推进每帧 |
 | 相机 | 原 APIC 侧视相机 |
 | 表面 | 原 APIC 各向异性参数，体素 `0.007 m`，阈值 `0.441` |
 | 理论静水高度 | 约 `0.219411 m`（默认 401,856 粒子） |
@@ -28,12 +28,13 @@
 
 ## 运行
 
-已验证的环境：**Python 3.12.13 / 3.13.5、Newton 1.6.0、Warp 1.17.0**，其余依赖见根目录 `requirements.txt`。用户当前 Conda 环境名称虽为 `env_newton_1_5`，实际安装的是 Newton 1.6.0。表面重建需要 CUDA；交互查看需要可用的 OpenGL 环境。从仓库根目录运行：
+仓库的 [requirements.txt](../../requirements.txt) 固定 Newton 1.6.0 和 Warp 1.17.0。IVPSPH 和公共溃坝测试也在 Newton 1.8.0 和 Warp 1.19.0 上通过。水面重建需要 CUDA，交互查看需要可用的 OpenGL 环境。以下命令从仓库根目录运行。
 
 ```bash
 python examples/dam_break/apic.py
 python examples/dam_break/wcsph.py
 python examples/dam_break/dfsph.py
+python examples/dam_break/ivpsph.py
 python examples/dam_break/pbf.py
 ```
 
@@ -54,13 +55,13 @@ python examples/dam_break/wcsph.py --frames 300 --no-viewer --no-surface \
 
 USD 包含初态、每个指定采样帧以及终态，`timeCodesPerSecond=60`；300 个模拟帧对应时间码 `0–300`，即 5 秒。水面路径为 `/Fluid/Surface`，包含动态拓扑、顶点法线、包围盒及水材质；`--show-particles` 会额外写入 `/Fluid/Particles`，关闭 surface 则只输出粒子。`/Fluid/TankGuide` 是显示水槽范围的辅助线。
 
-`--surface-voxel-size`、`--no-anisotropic`、`--surface-max-grid-cells` 对所有求解器生效；仅 APIC 使用 `--voxel-size` 和 `--no-projection`。默认表面容量根据整个水槽估计，至少 800 万网格单元。
+`--surface-voxel-size`、`--no-anisotropic`、`--surface-max-grid-cells` 对所有求解器生效；仅 APIC 使用 `--voxel-size` 和 `--no-projection`。默认表面容量按水槽、体素与 padding 的网格估算量乘 1.5，至少 100 万单元；溢出仍报错。CUDA 水面重建复用图，逐帧更新几何。用 `--no-surface-cuda-graph` 可以单独关闭水面图，求解器配置保持不变。
 
 输出的 `metrics.csv` 与 `run.json` 默认位于 `output/<solver>/`，记录实际粒子数量、初始位置 SHA-256、质量、环境、求解和表面参数、实际时间及子步数。使用 `--output-dir` 指定记录目录；`output/` 已被 Git 忽略。
 
 ## 水槽刻度
 
-四个示例共用 [guides.py](guides.py) 中的刻度，同时用于粒子显示、表面显示和 USD 输出：
+五种求解器共用 [guides.py](guides.py) 中的刻度，同时用于粒子显示、表面显示和 USD 输出：
 
 - **橙色实线 100%**：静止体积对应的理论平水高度，`H = Σmass / rest_density / tank_floor_area`。
 - **90%、80% 虚线**：剩余体积为静止体积的 90%、80% 时的水位，分别对应体积减少 10%、20%。它们不是密度增加 10%、20% 的刻度。
@@ -106,7 +107,7 @@ python examples/dam_break/benchmark.py --solver pbf --particles 400000 --frames 
 - **PBF**：每步 4 次约束迭代，`lambda_epsilon=100`、`xsph_c=0.05`，关闭人工压力，单次位移最多半个粒子半径。
 - SPH/PBF 的非压力力使用黏性系数 `1e-6`、核吸引系数 `0`；核吸引系数不是直接以 N/m 输入的物理表面张力。参数记录在 `run.json` 中。
 
-表面重建只读取粒子状态，不改变粒子。统一执行路径使用普通 kernel launch。
+表面重建只读取粒子状态，不改变粒子。IVPSPH 的整个压力投影和内层批量 CG 默认复用嵌套 CUDA 条件图；其他求解器的执行路径由各自实现决定。
 
 ### WCSPH 调参
 
@@ -134,13 +135,94 @@ WCSPH 统计额外记录 `density_p99`、`density_compression_p99`（`max(P99(rh
 
 当前箱壁仍采用位置限制和法向速度处理，没有 SPH 边界体积贡献；非负压力与刚度调整不能单独补齐墙面压力支撑。初始采样也保持 APIC 的三轴间距和质量规则。后续边界完善后再验证静水平衡及长期体积保持。
 
+## IVPSPH 隐式速度投影
+
+![IVPSPH 标准水柱溃坝，50,232 粒子，5 秒模拟](../../resources/ivpsph_preview.gif)
+
+新增 [SolverIVPSPH](../../solver/sph/solver_ivpsph.py)，参考 Kee et al. 的
+[论文](https://doi.org/10.1145/3829340.3842220) 和
+[作者的 Warp 实现](https://github.com/medialab-ku/ImplicitVelocityProjection)。
+算法、边界离散和上游差异见 [实现说明](../../docs/ivpsph/README.md)。
+该实现仍属实验性；本地静态体积粒子箱壁不同于论文的完整刚流体耦合边界。
+
+提供三个可独立运行的溃坝入口：
+
+| 入口 / `--scene` | 初始场景 | 默认记录目录 |
+| --- | --- | --- |
+| `ivpsph.py` / `standard` | 与其他四种方法相同的左侧水柱 | `output/ivpsph/` |
+| `ivpsph_double.py` / `double` | 左右对称水柱向中央流动并碰撞 | `output/ivpsph_double/` |
+| `ivpsph_tall.py` / `tall` | 1.8 m 高水槽中的狭长高水柱 | `output/ivpsph_tall/` |
+
+日常查看可用 `python examples/dam_break/ivpsph_preview.py`：默认 5 万目标粒子、
+水面体素 `0.012 m`、1280×720 窗口，输出到 `output/ivpsph_preview/`。
+此预设使用 `omega=20`、内层 CG 相对容差 **0.1**、CG 批量槽数 2，
+外层平均正向密度预测误差门限仍为 **0.001（0.1%）**。
+40 万粒子的对照入口保持 `omega=10`、CG 相对容差 `1e-4` 和原水面规格。
+两者的数值轨迹不同；实时帧率依赖较松的内层线性解。
+
+```bash
+# 默认 CUDA、40 万目标粒子、300 帧，交互显示水面
+python examples/dam_break/ivpsph.py
+python examples/dam_break/ivpsph_double.py
+python examples/dam_break/ivpsph_tall.py
+
+# 小规模 CPU 无窗口检查
+python examples/dam_break/ivpsph.py --device cpu --particles 1000 \
+  --frames 30 --no-viewer --no-surface
+
+# GPU 双柱碰撞，导出粒子 USD
+python examples/dam_break/ivpsph_double.py --particles 10000 --frames 180 \
+  --no-viewer --no-surface --usd-every 3 \
+  --usd examples/dam_break/output/ivpsph_double/particles.usdc
+
+# 高柱水面 USD；所有公共 surface 参数同样可用
+python examples/dam_break/ivpsph_tall.py --frames 180 --no-viewer --usd-every 3 \
+  --usd examples/dam_break/output/ivpsph_tall/surface.usdc
+
+# 等价的统一入口；--scene 也能用于其他 solver 做相同输入比较
+python -m examples.dam_break.run --solver ivpsph --scene double
+
+# 更高投影刚度与更严格的平均密度容差
+python examples/dam_break/ivpsph.py --ivpsph-omega 100 \
+  --ivpsph-density-tolerance 1e-4 --ivpsph-max-outer-iterations 100 \
+  --ivpsph-cg-relative-tolerance 1e-5 --ivpsph-max-cg-iterations 200
+```
+
+默认 `omega=10`、平均正向密度预测误差容差 `1e-3`（0.1%）、外层上限 50、
+CG 相对容差 `1e-4`、CG 上限 100。支持半径为 `2 × spacing`，
+运动黏度为 `1e-6 m²/s`，没有核吸引力。外层达到上限仍未收敛时运行会报错。
+IVPSPH 每帧均分剩余 CFL 时间，避免极短帧尾子步放大 `d/dt`；
+墙面密度贡献和位移边界约束均在压力求解中计入。
+默认 CFL 为 `dt <= 0.4*h/vmax`，`h=2*spacing`，与作者的核支持半径定义一致。
+`--ivpsph-cfl-factor 0.2` 恢复初版更保守的步长；`--ivpsph-no-cuda-graph` 关闭整个投影条件图。
+`--ivpsph-cg-batch-size` 控制图体内的迭代槽数，每次迭代仍检查收敛和上限。
+
+2026-11-16 在 RTX 4090 上，预览配置的 **50,232 粒子、1280×720 真实 X11 窗口、水面与 UI**，
+完整运行 300 帧（5 秒模拟，每帧重建水面），前 6 帧预热后实测平均 **36.19 FPS**。
+P95 帧耗时 **34.14 ms**，达到平均 35 FPS，尚未稳定锁定 35 FPS。
+相同 UI 的两次 EGL 离屏复测分别为 37.14、37.09 FPS。
+这些数据适用于上述预览精度，不适用于 CG 容差 `1e-4` 的高精度入口。
+完整计时方法、精度取舍和重测命令见 [性能说明](../../docs/ivpsph/performance.md)及
+[测量记录](validation/ivpsph_realtime.json)。
+
+`metrics.csv` 的 `projection_outer_iterations`、`projection_cg_iterations`、
+`predicted_density_error`、`projection_converged`、`projection_cg_converged`
+记录**该帧最后一个子步**的诊断，`run.json` 保存完整配置。
+`density_*` 是最后一个子步积分前的实际核密度，
+`predicted_density_error` 是投影后的线性预测平均正向误差；两者的统计时刻与含义不同。
+平均误差小于 0.1% 并不保证所有粒子、实际体积或长期静水高度误差都低于 0.1%。
+
+验证命令：`python -m unittest unit_test.unit_test_ivpsph unit_test.unit_test_dam_break -v`。
+2026-12-25 的[集成复测](validation/ivpsph_integration.json)覆盖标准高精度 401,856 粒子与预览 50,232 粒子各 300 帧、三种约 1 万粒子的场景各 180 帧，以及 CPU、关闭投影图的 CUDA 路径和 USD 回读。
+11 月的[初版记录](validation/ivpsph_summary.json)保留用于历史对照。
+
 ## 检查
 
 ```bash
 python -m unittest unit_test.unit_test_dam_break -v
 ```
 
-检查默认 APIC 规格、四种求解器的共同初态、完整帧时间推进、非采样帧的无效状态检测和理论刻度，以及 WCSPH 初始自由落体、压缩排斥与动量守恒、CFL 最大值与异常检测、高黏度速度衰减和 CLI 参数校验。小规模运行通过不代表默认规模的长期稳定性或物理准确性已得到验证。
+检查默认 APIC 规格、五种求解器的共同初态、完整帧时间推进、非采样帧的无效状态检测和理论刻度，以及 WCSPH 初始自由落体、压缩排斥与动量守恒、CFL 最大值与异常检测、高黏度速度衰减和 CLI 参数校验。小规模运行通过不代表默认规模的长期稳定性或物理准确性已得到验证。
 
 2026-09-29 的检查结果：
 

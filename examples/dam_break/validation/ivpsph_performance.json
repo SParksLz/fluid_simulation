@@ -1,0 +1,1311 @@
+{
+  "date": "2026-11-16",
+  "method": "Application wall-clock timings with CUDA device synchronization and OpenGL glFinish; no Nsight report measurements",
+  "measurement": {
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "resolution": [
+      1280,
+      720
+    ],
+    "frames": 16,
+    "warmup_frames": 6,
+    "measured_frames": [
+      7,
+      16
+    ],
+    "surface": true
+  },
+  "speedup_same_cfl": 2.2163722007918985,
+  "speedup_default": 2.7366573339972993,
+  "configurations": {
+    "before": "0.4*spacing/vmax; host-controlled CG; original neighbor layout",
+    "after_graph": "Same CFL as before; CUDA conditional CG; transposed neighbor layout; fused scaling",
+    "after": "Default 0.4*h/vmax, h=2*spacing; optimized implementation",
+    "preview_100k": "100000 target particles; 0.010 m surface voxel; optimized default CFL",
+    "preview_50k": "50000 target particles; 0.012 m surface voxel; optimized default CFL"
+  },
+  "reference_solver_sha256": "dffff7817559d72da35df5c76639db600b276c0d0b797e90ef04b8a5ac6d6f11",
+  "benchmarks": {
+    "before": {
+      "method": "CUDA synchronize + OpenGL glFinish; headless particle viewer",
+      "particles": 401856,
+      "scene": "standard",
+      "resolution": [
+        1280,
+        720
+      ],
+      "surface": true,
+      "physics": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.009019781835377216,
+          "smoothing_length_coff": 2.0,
+          "omega": 10.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.0001,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "plain launches"
+      },
+      "measured_frames": 10,
+      "warmup_frames": 6,
+      "baseline": false,
+      "reference_pbf": "None",
+      "reference_ivpsph": "None",
+      "rendered_blue_pixels": 504682,
+      "mean": {
+        "solve_ms": 2056.0117579530925,
+        "diagnostics_ms": 1.8343924544751644,
+        "surface_ms": 18.892405973747373,
+        "upload_ms": 1.4386035036295652,
+        "draw_ms": 0.7779178209602833,
+        "total_ms": 2078.955077705905,
+        "fps": 0.48101087451273106
+      },
+      "frame_timings": [
+        {
+          "solve_ms": 1280.826635658741,
+          "diagnostics_ms": 0.061240047216415405,
+          "surface_ms": 21.256927866488695,
+          "upload_ms": 1.5362161211669445,
+          "draw_ms": 0.7300190627574921,
+          "substeps": 34,
+          "frame": 7,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 17,
+          "last_substep_density_error": 0.0005164890370857751
+        },
+        {
+          "solve_ms": 1565.3389180079103,
+          "diagnostics_ms": 0.05338294431567192,
+          "surface_ms": 17.71771814674139,
+          "upload_ms": 1.1223750188946724,
+          "draw_ms": 0.6609167903661728,
+          "substeps": 64,
+          "frame": 8,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 15,
+          "last_substep_density_error": 0.00039704076674175275
+        },
+        {
+          "solve_ms": 1744.7900432161987,
+          "diagnostics_ms": 0.04769675433635712,
+          "surface_ms": 20.712933968752623,
+          "upload_ms": 1.2317318469285965,
+          "draw_ms": 0.7310258224606514,
+          "substeps": 73,
+          "frame": 9,
+          "last_substep_outer_iterations": 0,
+          "last_substep_cg_iterations": 0,
+          "last_substep_density_error": 0.0007405037761115036
+        },
+        {
+          "solve_ms": 1802.4063021875918,
+          "diagnostics_ms": 10.66029816865921,
+          "surface_ms": 18.207987770438194,
+          "upload_ms": 1.4900979585945606,
+          "draw_ms": 1.0206769220530987,
+          "substeps": 69,
+          "frame": 10,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 16,
+          "last_substep_density_error": 0.0005998374798751934
+        },
+        {
+          "solve_ms": 2618.264628108591,
+          "diagnostics_ms": 0.05710264667868614,
+          "surface_ms": 18.67724722251296,
+          "upload_ms": 1.5430990606546402,
+          "draw_ms": 1.073549035936594,
+          "substeps": 69,
+          "frame": 11,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 15,
+          "last_substep_density_error": 0.0008109830532126875
+        },
+        {
+          "solve_ms": 2560.4126071557403,
+          "diagnostics_ms": 0.06470270454883575,
+          "surface_ms": 18.507942091673613,
+          "upload_ms": 1.98006397113204,
+          "draw_ms": 0.7229340262711048,
+          "substeps": 68,
+          "frame": 12,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 15,
+          "last_substep_density_error": 0.0006362966245119783
+        },
+        {
+          "solve_ms": 2477.9141820035875,
+          "diagnostics_ms": 0.05881302058696747,
+          "surface_ms": 18.28023698180914,
+          "upload_ms": 1.1483663693070412,
+          "draw_ms": 0.7312968373298645,
+          "substeps": 65,
+          "frame": 13,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 15,
+          "last_substep_density_error": 0.000741695779457633
+        },
+        {
+          "solve_ms": 2281.7811681888998,
+          "diagnostics_ms": 0.06653089076280594,
+          "surface_ms": 18.856128212064505,
+          "upload_ms": 1.4400025829672813,
+          "draw_ms": 0.7224860601127148,
+          "substeps": 58,
+          "frame": 14,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 15,
+          "last_substep_density_error": 0.0008814133928593024
+        },
+        {
+          "solve_ms": 2129.9885250627995,
+          "diagnostics_ms": 0.05333917215466499,
+          "surface_ms": 18.360997084528208,
+          "upload_ms": 1.544435042887926,
+          "draw_ms": 0.6921468302607536,
+          "substeps": 57,
+          "frame": 15,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 15,
+          "last_substep_density_error": 0.0008940564022686194
+        },
+        {
+          "solve_ms": 2098.394569940865,
+          "diagnostics_ms": 7.220818195492029,
+          "surface_ms": 18.3459403924644,
+          "upload_ms": 1.3496470637619495,
+          "draw_ms": 0.6941268220543861,
+          "substeps": 52,
+          "frame": 16,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 18,
+          "last_substep_density_error": 0.0007011990157409095
+        }
+      ],
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      }
+    },
+    "after_graph": {
+      "method": "CUDA synchronize + OpenGL glFinish; headless particle viewer",
+      "particles": 401856,
+      "scene": "standard",
+      "resolution": [
+        1280,
+        720
+      ],
+      "surface": true,
+      "physics": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.009019781835377216,
+          "smoothing_length_coff": 2.0,
+          "omega": 10.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.0001,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "plain launches"
+      },
+      "measured_frames": 10,
+      "warmup_frames": 6,
+      "baseline": false,
+      "reference_pbf": "None",
+      "reference_ivpsph": "None",
+      "rendered_blue_pixels": 504900,
+      "mean": {
+        "solve_ms": 915.3924809768796,
+        "diagnostics_ms": 2.0318346098065376,
+        "surface_ms": 18.249431299045682,
+        "upload_ms": 1.5391357243061066,
+        "draw_ms": 0.786193972453475,
+        "total_ms": 937.9990765824914,
+        "fps": 1.0660991305486174
+      },
+      "frame_timings": [
+        {
+          "solve_ms": 446.772419847548,
+          "diagnostics_ms": 0.0603371299803257,
+          "surface_ms": 17.255632672458887,
+          "upload_ms": 1.2004240415990353,
+          "draw_ms": 0.727945938706398,
+          "substeps": 32,
+          "frame": 7,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 17,
+          "last_substep_density_error": 0.0006016287307158595
+        },
+        {
+          "solve_ms": 707.8061918728054,
+          "diagnostics_ms": 0.05740998312830925,
+          "surface_ms": 18.05606298148632,
+          "upload_ms": 1.389155164361,
+          "draw_ms": 0.9324760176241398,
+          "substeps": 63,
+          "frame": 8,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 16,
+          "last_substep_density_error": 0.0004570698611527385
+        },
+        {
+          "solve_ms": 775.5944486707449,
+          "diagnostics_ms": 0.4979199729859829,
+          "surface_ms": 17.72895734757185,
+          "upload_ms": 1.2370380572974682,
+          "draw_ms": 0.6944593042135239,
+          "substeps": 75,
+          "frame": 9,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 15,
+          "last_substep_density_error": 0.00039023752316279616
+        },
+        {
+          "solve_ms": 825.116534717381,
+          "diagnostics_ms": 10.588864795863628,
+          "surface_ms": 20.27074107900262,
+          "upload_ms": 1.7697201110422611,
+          "draw_ms": 0.9706174023449421,
+          "substeps": 76,
+          "frame": 10,
+          "last_substep_outer_iterations": 0,
+          "last_substep_cg_iterations": 0,
+          "last_substep_density_error": 0.000750173029578767
+        },
+        {
+          "solve_ms": 1029.0392404422164,
+          "diagnostics_ms": 0.05844607949256897,
+          "surface_ms": 17.440848983824253,
+          "upload_ms": 1.2596179731190205,
+          "draw_ms": 0.7336442358791828,
+          "substeps": 75,
+          "frame": 11,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 16,
+          "last_substep_density_error": 0.0006295512466303472
+        },
+        {
+          "solve_ms": 1219.972767867148,
+          "diagnostics_ms": 0.26734406128525734,
+          "surface_ms": 18.598533235490322,
+          "upload_ms": 2.4072262458503246,
+          "draw_ms": 0.8290787227451801,
+          "substeps": 74,
+          "frame": 12,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 15,
+          "last_substep_density_error": 0.0008157034712420359
+        },
+        {
+          "solve_ms": 1124.1017910651863,
+          "diagnostics_ms": 0.06013503298163414,
+          "surface_ms": 17.487105913460255,
+          "upload_ms": 2.0922087132930756,
+          "draw_ms": 0.7396549917757511,
+          "substeps": 65,
+          "frame": 13,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 15,
+          "last_substep_density_error": 0.0006535936841474252
+        },
+        {
+          "solve_ms": 1069.6142599917948,
+          "diagnostics_ms": 0.21239276975393295,
+          "surface_ms": 18.529325257986784,
+          "upload_ms": 1.2189941480755806,
+          "draw_ms": 0.7216157391667366,
+          "substeps": 59,
+          "frame": 14,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 15,
+          "last_substep_density_error": 0.0006916024050607001
+        },
+        {
+          "solve_ms": 1038.110620342195,
+          "diagnostics_ms": 0.057549215853214264,
+          "surface_ms": 18.478722777217627,
+          "upload_ms": 1.195056363940239,
+          "draw_ms": 0.784789677709341,
+          "substeps": 57,
+          "frame": 15,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 15,
+          "last_substep_density_error": 0.0008715768170801315
+        },
+        {
+          "solve_ms": 917.7965349517763,
+          "diagnostics_ms": 8.457947056740522,
+          "surface_ms": 18.648382741957903,
+          "upload_ms": 1.6219164244830608,
+          "draw_ms": 0.7276576943695545,
+          "substeps": 48,
+          "frame": 16,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 16,
+          "last_substep_density_error": 0.0009495956421734162
+        }
+      ],
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      }
+    },
+    "after": {
+      "method": "CUDA synchronize + OpenGL glFinish; headless particle viewer",
+      "particles": 401856,
+      "scene": "standard",
+      "resolution": [
+        1280,
+        720
+      ],
+      "surface": true,
+      "physics": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.009019781835377216,
+          "smoothing_length_coff": 2.0,
+          "omega": 10.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.0001,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA conditional CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "measured_frames": 10,
+      "warmup_frames": 6,
+      "baseline": false,
+      "reference_pbf": "None",
+      "reference_ivpsph": "None",
+      "rendered_blue_pixels": 504921,
+      "mean": {
+        "solve_ms": 736.3663966301829,
+        "diagnostics_ms": 1.87831143848598,
+        "surface_ms": 19.126024981960654,
+        "upload_ms": 1.549767004325986,
+        "draw_ms": 0.7489886600524187,
+        "total_ms": 759.6694887150079,
+        "fps": 1.31636193746772
+      },
+      "frame_timings": [
+        {
+          "solve_ms": 389.1244428232312,
+          "diagnostics_ms": 0.05148211494088173,
+          "surface_ms": 16.881422139704227,
+          "upload_ms": 1.1262898333370686,
+          "draw_ms": 0.7096379995346069,
+          "substeps": 18,
+          "frame": 7,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 19,
+          "last_substep_density_error": 0.000711043438716965
+        },
+        {
+          "solve_ms": 519.9803709983826,
+          "diagnostics_ms": 0.05367211997509003,
+          "surface_ms": 18.973599188029766,
+          "upload_ms": 1.161197666078806,
+          "draw_ms": 0.7107770070433617,
+          "substeps": 33,
+          "frame": 8,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 19,
+          "last_substep_density_error": 0.0007560364577246281
+        },
+        {
+          "solve_ms": 715.9226359799504,
+          "diagnostics_ms": 0.0563599169254303,
+          "surface_ms": 16.98504900559783,
+          "upload_ms": 1.2026941403746605,
+          "draw_ms": 0.6935377605259418,
+          "substeps": 32,
+          "frame": 9,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 19,
+          "last_substep_density_error": 0.0008191789568357398
+        },
+        {
+          "solve_ms": 753.2697762362659,
+          "diagnostics_ms": 9.868394117802382,
+          "surface_ms": 17.19797682017088,
+          "upload_ms": 1.2584873475134373,
+          "draw_ms": 0.7091057486832142,
+          "substeps": 34,
+          "frame": 10,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 19,
+          "last_substep_density_error": 0.0008589127713862291
+        },
+        {
+          "solve_ms": 877.7989512309432,
+          "diagnostics_ms": 0.05424628034234047,
+          "surface_ms": 21.596860140562057,
+          "upload_ms": 1.1777286417782307,
+          "draw_ms": 0.733453780412674,
+          "substeps": 33,
+          "frame": 11,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 20,
+          "last_substep_density_error": 0.0008906618342128575
+        },
+        {
+          "solve_ms": 946.5898657217622,
+          "diagnostics_ms": 0.04766508936882019,
+          "surface_ms": 22.439647931605577,
+          "upload_ms": 4.876398015767336,
+          "draw_ms": 0.9767110459506512,
+          "substeps": 32,
+          "frame": 12,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 19,
+          "last_substep_density_error": 0.0008733259649887841
+        },
+        {
+          "solve_ms": 785.5889606289566,
+          "diagnostics_ms": 1.2073968537151814,
+          "surface_ms": 19.636934157460928,
+          "upload_ms": 1.0938611812889576,
+          "draw_ms": 0.6949570961296558,
+          "substeps": 32,
+          "frame": 13,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 18,
+          "last_substep_density_error": 0.0009958429149521783
+        },
+        {
+          "solve_ms": 764.9376168847084,
+          "diagnostics_ms": 0.05171075463294983,
+          "surface_ms": 18.127153161913157,
+          "upload_ms": 1.1283899657428265,
+          "draw_ms": 0.9183529764413834,
+          "substeps": 29,
+          "frame": 14,
+          "last_substep_outer_iterations": 2,
+          "last_substep_cg_iterations": 39,
+          "last_substep_density_error": 0.000778681079262889
+        },
+        {
+          "solve_ms": 756.907980889082,
+          "diagnostics_ms": 0.05713198333978653,
+          "surface_ms": 17.488749232143164,
+          "upload_ms": 1.1874348856508732,
+          "draw_ms": 0.6701089441776276,
+          "substeps": 29,
+          "frame": 15,
+          "last_substep_outer_iterations": 2,
+          "last_substep_cg_iterations": 39,
+          "last_substep_density_error": 0.0008124437996532683
+        },
+        {
+          "solve_ms": 853.5433649085462,
+          "diagnostics_ms": 7.335055153816938,
+          "surface_ms": 21.932858042418957,
+          "upload_ms": 1.285188365727663,
+          "draw_ms": 0.6732442416250706,
+          "substeps": 24,
+          "frame": 16,
+          "last_substep_outer_iterations": 2,
+          "last_substep_cg_iterations": 41,
+          "last_substep_density_error": 0.0008748705163663901
+        }
+      ],
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      }
+    },
+    "preview_100k": {
+      "method": "CUDA synchronize + OpenGL glFinish; headless particle viewer",
+      "particles": 99470,
+      "scene": "standard",
+      "resolution": [
+        1280,
+        720
+      ],
+      "surface": true,
+      "physics": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.014400002546608448,
+          "smoothing_length_coff": 2.0,
+          "omega": 10.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.0001,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA conditional CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "measured_frames": 10,
+      "warmup_frames": 6,
+      "baseline": false,
+      "reference_pbf": "None",
+      "reference_ivpsph": "None",
+      "rendered_blue_pixels": 506062,
+      "mean": {
+        "solve_ms": 91.9741163495928,
+        "diagnostics_ms": 0.4495170898735523,
+        "surface_ms": 15.539335692301393,
+        "upload_ms": 2.0844723097980022,
+        "draw_ms": 0.7919639348983765,
+        "total_ms": 110.83940537646413,
+        "fps": 9.02206211413276
+      },
+      "frame_timings": [
+        {
+          "solve_ms": 52.575587294995785,
+          "diagnostics_ms": 0.04657497629523277,
+          "surface_ms": 14.248025137931108,
+          "upload_ms": 1.0850359685719013,
+          "draw_ms": 0.6525078788399696,
+          "substeps": 6,
+          "frame": 7,
+          "last_substep_outer_iterations": 3,
+          "last_substep_cg_iterations": 62,
+          "last_substep_density_error": 0.0008618507856101611
+        },
+        {
+          "solve_ms": 48.29509276896715,
+          "diagnostics_ms": 0.05036592483520508,
+          "surface_ms": 14.11797571927309,
+          "upload_ms": 1.2489650398492813,
+          "draw_ms": 0.7275301031768322,
+          "substeps": 15,
+          "frame": 8,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 21,
+          "last_substep_density_error": 0.0006953402239600461
+        },
+        {
+          "solve_ms": 71.40564080327749,
+          "diagnostics_ms": 0.04748580977320671,
+          "surface_ms": 14.611497055739164,
+          "upload_ms": 1.0723108425736427,
+          "draw_ms": 0.6628241389989853,
+          "substeps": 19,
+          "frame": 9,
+          "last_substep_outer_iterations": 2,
+          "last_substep_cg_iterations": 42,
+          "last_substep_density_error": 0.0007682853942191601
+        },
+        {
+          "solve_ms": 83.97239306941628,
+          "diagnostics_ms": 1.9100522622466087,
+          "surface_ms": 14.874699991196394,
+          "upload_ms": 1.4155949465930462,
+          "draw_ms": 0.6884830072522163,
+          "substeps": 19,
+          "frame": 10,
+          "last_substep_outer_iterations": 2,
+          "last_substep_cg_iterations": 41,
+          "last_substep_density_error": 0.0008125724007145317
+        },
+        {
+          "solve_ms": 110.19820207729936,
+          "diagnostics_ms": 0.052819959819316864,
+          "surface_ms": 15.048910863697529,
+          "upload_ms": 3.0867131426930428,
+          "draw_ms": 0.6870240904390812,
+          "substeps": 19,
+          "frame": 11,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 20,
+          "last_substep_density_error": 0.0009440517908164372
+        },
+        {
+          "solve_ms": 112.7971475943923,
+          "diagnostics_ms": 0.047880224883556366,
+          "surface_ms": 14.802556950598955,
+          "upload_ms": 6.628650706261396,
+          "draw_ms": 0.676256138831377,
+          "substeps": 18,
+          "frame": 12,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 20,
+          "last_substep_density_error": 0.0009294296363753167
+        },
+        {
+          "solve_ms": 111.43907206133008,
+          "diagnostics_ms": 0.04805484786629677,
+          "surface_ms": 15.205502975732088,
+          "upload_ms": 2.222066279500723,
+          "draw_ms": 1.5498432330787182,
+          "substeps": 18,
+          "frame": 13,
+          "last_substep_outer_iterations": 2,
+          "last_substep_cg_iterations": 40,
+          "last_substep_density_error": 0.0008380513455555463
+        },
+        {
+          "solve_ms": 98.28955633565784,
+          "diagnostics_ms": 0.09457161650061607,
+          "surface_ms": 18.315802793949842,
+          "upload_ms": 1.1208551004529,
+          "draw_ms": 0.6837691180408001,
+          "substeps": 16,
+          "frame": 14,
+          "last_substep_outer_iterations": 1,
+          "last_substep_cg_iterations": 19,
+          "last_substep_density_error": 0.0009526215508667557
+        },
+        {
+          "solve_ms": 110.0825946778059,
+          "diagnostics_ms": 0.053977128118276596,
+          "surface_ms": 15.904370229691267,
+          "upload_ms": 1.3538068160414696,
+          "draw_ms": 0.6731129251420498,
+          "substeps": 15,
+          "frame": 15,
+          "last_substep_outer_iterations": 2,
+          "last_substep_cg_iterations": 41,
+          "last_substep_density_error": 0.0007894584467874422
+        },
+        {
+          "solve_ms": 120.68587681278586,
+          "diagnostics_ms": 2.1433881483972073,
+          "surface_ms": 18.264015205204487,
+          "upload_ms": 1.6107242554426193,
+          "draw_ms": 0.9182887151837349,
+          "substeps": 13,
+          "frame": 16,
+          "last_substep_outer_iterations": 2,
+          "last_substep_cg_iterations": 40,
+          "last_substep_density_error": 0.0008371509777186596
+        }
+      ],
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      }
+    },
+    "preview_50k": {
+      "method": "CUDA synchronize + OpenGL glFinish; headless particle viewer",
+      "particles": 50232,
+      "scene": "standard",
+      "resolution": [
+        1280,
+        720
+      ],
+      "surface": true,
+      "physics": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.018240002915263176,
+          "smoothing_length_coff": 2.0,
+          "omega": 10.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.0001,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA conditional CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "measured_frames": 10,
+      "warmup_frames": 6,
+      "baseline": false,
+      "reference_pbf": "None",
+      "reference_ivpsph": "None",
+      "rendered_blue_pixels": 507877,
+      "mean": {
+        "solve_ms": 40.36559257656336,
+        "diagnostics_ms": 0.33518471755087376,
+        "surface_ms": 14.653586875647306,
+        "upload_ms": 2.0792994182556868,
+        "draw_ms": 0.7563496008515358,
+        "total_ms": 58.19001318886876,
+        "fps": 17.18507945262489
+      },
+      "frame_timings": [
+        {
+          "solve_ms": 33.19674637168646,
+          "diagnostics_ms": 0.05334801971912384,
+          "surface_ms": 14.8163428530097,
+          "upload_ms": 1.1165337637066841,
+          "draw_ms": 0.6652418524026871,
+          "substeps": 5,
+          "frame": 7,
+          "last_substep_outer_iterations": 4,
+          "last_substep_cg_iterations": 81,
+          "last_substep_density_error": 0.000971115043243404
+        },
+        {
+          "solve_ms": 32.1852108463645,
+          "diagnostics_ms": 0.05248980596661568,
+          "surface_ms": 14.74597118794918,
+          "upload_ms": 1.2456141412258148,
+          "draw_ms": 0.6978921592235565,
+          "substeps": 9,
+          "frame": 8,
+          "last_substep_outer_iterations": 3,
+          "last_substep_cg_iterations": 63,
+          "last_substep_density_error": 0.0007958332452324715
+        },
+        {
+          "solve_ms": 38.730890955775976,
+          "diagnostics_ms": 0.06044423207640648,
+          "surface_ms": 13.954456895589828,
+          "upload_ms": 2.530476078391075,
+          "draw_ms": 1.1131991632282734,
+          "substeps": 7,
+          "frame": 9,
+          "last_substep_outer_iterations": 5,
+          "last_substep_cg_iterations": 105,
+          "last_substep_density_error": 0.0008855961310709404
+        },
+        {
+          "solve_ms": 46.89713381230831,
+          "diagnostics_ms": 1.6610510647296906,
+          "surface_ms": 14.517220202833414,
+          "upload_ms": 1.503129955381155,
+          "draw_ms": 0.7035750895738602,
+          "substeps": 6,
+          "frame": 10,
+          "last_substep_outer_iterations": 5,
+          "last_substep_cg_iterations": 103,
+          "last_substep_density_error": 0.0009957593815137934
+        },
+        {
+          "solve_ms": 45.356350019574165,
+          "diagnostics_ms": 0.09162770584225655,
+          "surface_ms": 15.40673803538084,
+          "upload_ms": 1.7926283180713654,
+          "draw_ms": 0.9150411933660507,
+          "substeps": 7,
+          "frame": 11,
+          "last_substep_outer_iterations": 4,
+          "last_substep_cg_iterations": 83,
+          "last_substep_density_error": 0.0008343774482136014
+        },
+        {
+          "solve_ms": 42.92134568095207,
+          "diagnostics_ms": 0.04506297409534454,
+          "surface_ms": 15.022440813481808,
+          "upload_ms": 1.1152210645377636,
+          "draw_ms": 0.6997161544859409,
+          "substeps": 6,
+          "frame": 12,
+          "last_substep_outer_iterations": 4,
+          "last_substep_cg_iterations": 81,
+          "last_substep_density_error": 0.0008638777736472632
+        },
+        {
+          "solve_ms": 35.35168617963791,
+          "diagnostics_ms": 0.048873014748096466,
+          "surface_ms": 14.567167032510042,
+          "upload_ms": 1.177474856376648,
+          "draw_ms": 0.6443350575864315,
+          "substeps": 5,
+          "frame": 13,
+          "last_substep_outer_iterations": 5,
+          "last_substep_cg_iterations": 102,
+          "last_substep_density_error": 0.0009492482484210827
+        },
+        {
+          "solve_ms": 42.92287491261959,
+          "diagnostics_ms": 0.05484325811266899,
+          "surface_ms": 14.77570366114378,
+          "upload_ms": 1.0888418182730675,
+          "draw_ms": 0.6780363619327545,
+          "substeps": 5,
+          "frame": 14,
+          "last_substep_outer_iterations": 6,
+          "last_substep_cg_iterations": 120,
+          "last_substep_density_error": 0.0008302228484255803
+        },
+        {
+          "solve_ms": 41.46294295787811,
+          "diagnostics_ms": 0.04865415394306183,
+          "surface_ms": 14.267851132899523,
+          "upload_ms": 3.349035046994686,
+          "draw_ms": 0.7217819802463055,
+          "substeps": 5,
+          "frame": 15,
+          "last_substep_outer_iterations": 6,
+          "last_substep_cg_iterations": 119,
+          "last_substep_density_error": 0.0008491153066317604
+        },
+        {
+          "solve_ms": 44.63074402883649,
+          "diagnostics_ms": 1.2354529462754726,
+          "surface_ms": 14.461976941674948,
+          "upload_ms": 5.874039139598608,
+          "draw_ms": 0.7246769964694977,
+          "substeps": 6,
+          "frame": 16,
+          "last_substep_outer_iterations": 4,
+          "last_substep_cg_iterations": 80,
+          "last_substep_density_error": 0.0009184790784623928
+        }
+      ],
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      }
+    }
+  },
+  "validation": [
+    {
+      "scene": "standard",
+      "particles": 9936,
+      "completed_frames": 180,
+      "simulation_seconds": 3.0,
+      "max_frame_sampled_positive_predicted_density_error": 0.0009996269099007385,
+      "finite": true,
+      "converged": true,
+      "cg_converged": true,
+      "total_substeps": 905,
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      },
+      "simulation": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.031569235026836395,
+          "smoothing_length_coff": 2.0,
+          "omega": 10.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.0001,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA conditional CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "final_metrics": {
+        "frame": 180,
+        "simulation_time": 3.0,
+        "substeps": 5,
+        "total_substeps": 905,
+        "finite": true,
+        "speed_max": 2.662256956100464,
+        "height_mean": 0.1358109414577484,
+        "height_min": 0.015784617513418198,
+        "height_max": 0.4498828947544098,
+        "density_mean": 980.4418334960938,
+        "density_min": 323.7442626953125,
+        "density_max": 1021.5714721679688,
+        "projection_outer_iterations": 1,
+        "projection_cg_iterations": 18,
+        "predicted_density_error": 0.0008108257787159431,
+        "projection_converged": true,
+        "projection_cg_converged": true
+      }
+    },
+    {
+      "scene": "double",
+      "particles": 9900,
+      "completed_frames": 180,
+      "simulation_seconds": 3.0,
+      "max_frame_sampled_positive_predicted_density_error": 0.0009965082975563234,
+      "finite": true,
+      "converged": true,
+      "cg_converged": true,
+      "total_substeps": 910,
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      },
+      "simulation": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.035285718739032745,
+          "smoothing_length_coff": 2.0,
+          "omega": 10.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.0001,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA conditional CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "final_metrics": {
+        "frame": 180,
+        "simulation_time": 3.0,
+        "substeps": 5,
+        "total_substeps": 910,
+        "finite": true,
+        "speed_max": 1.8738008737564087,
+        "height_mean": 0.17229720950126648,
+        "height_min": 0.017642859369516373,
+        "height_max": 0.4823726713657379,
+        "density_mean": 988.7577514648438,
+        "density_min": 423.222412109375,
+        "density_max": 1017.5010986328125,
+        "projection_outer_iterations": 1,
+        "projection_cg_iterations": 18,
+        "predicted_density_error": 0.0007235300155572143,
+        "projection_converged": true,
+        "projection_cg_converged": true
+      }
+    },
+    {
+      "scene": "tall",
+      "particles": 9600,
+      "completed_frames": 180,
+      "simulation_seconds": 3.0,
+      "max_frame_sampled_positive_predicted_density_error": 0.0009993786202675873,
+      "finite": true,
+      "converged": true,
+      "cg_converged": true,
+      "total_substeps": 946,
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      },
+      "simulation": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.03124898113310337,
+          "smoothing_length_coff": 2.0,
+          "omega": 10.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.0001,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.8
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA conditional CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "final_metrics": {
+        "frame": 180,
+        "simulation_time": 3.0,
+        "substeps": 5,
+        "total_substeps": 946,
+        "finite": true,
+        "speed_max": 5.0290679931640625,
+        "height_mean": 0.14701414108276367,
+        "height_min": 0.015624490566551685,
+        "height_max": 1.1295428276062012,
+        "density_mean": 972.4491577148438,
+        "density_min": 318.30987548828125,
+        "density_max": 1037.1973876953125,
+        "projection_outer_iterations": 2,
+        "projection_cg_iterations": 36,
+        "predicted_density_error": 0.0006025965158188547,
+        "projection_converged": true,
+        "projection_cg_converged": true
+      }
+    },
+    {
+      "scene": "standard",
+      "particles": 401856,
+      "completed_frames": 60,
+      "simulation_seconds": 1.0,
+      "max_frame_sampled_positive_predicted_density_error": 0.0009958429149521783,
+      "finite": true,
+      "converged": true,
+      "cg_converged": true,
+      "total_substeps": 1243,
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      },
+      "simulation": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.009019781835377216,
+          "smoothing_length_coff": 2.0,
+          "omega": 10.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.0001,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA conditional CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "final_metrics": {
+        "frame": 60,
+        "simulation_time": 1.0,
+        "substeps": 19,
+        "total_substeps": 1243,
+        "finite": true,
+        "speed_max": 7.8906683921813965,
+        "height_mean": 0.2255086451768875,
+        "height_min": 0.004509890917688608,
+        "height_max": 1.1954901218414307,
+        "density_mean": 954.2720336914062,
+        "density_min": 318.30987548828125,
+        "density_max": 1111.09228515625,
+        "projection_outer_iterations": 2,
+        "projection_cg_iterations": 38,
+        "predicted_density_error": 0.0006757771643682627,
+        "projection_converged": true,
+        "projection_cg_converged": true
+      }
+    }
+  ],
+  "tests": {
+    "primary": "Python 3.12.13 / Newton 1.7.0 / Warp 1.19.0",
+    "primary_passed": 23,
+    "command": "python -m unittest unit_test.unit_test_ivpsph unit_test.unit_test_dam_break -v",
+    "compatibility": "Python 3.13.5 / Newton 1.5.0 / Warp 1.16.0",
+    "compatibility_passed": 13
+  },
+  "limitations": [
+    "Measurements describe the initial impact window, not a complete animation or guaranteed desktop FPS.",
+    "Other GPU work can change timings; runs were measured in separate benchmark processes.",
+    "The default CFL length changed from spacing to the kernel support radius; integration steps and trajectories can differ.",
+    "Preview cases reduce particle count and surface resolution; they are not same-workload speedups.",
+    "The 401856-particle default remains below real-time frame rates.",
+    "Recorded density error is the mean positive linear prediction at the last substep of each display frame; it does not bound integrated volume."
+  ]
+}

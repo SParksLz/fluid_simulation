@@ -1,0 +1,661 @@
+{
+  "date": "2026-11-16",
+  "objective": "At least 35 average complete-frame FPS for the 50k target-particle dam break with surface and UI",
+  "hardware": "NVIDIA GeForce RTX 4090, 24 GiB; other resident GPU work present",
+  "method": {
+    "frames_completed": 300,
+    "simulation_seconds": 5.0,
+    "warmup_frames": 6,
+    "measured_frame_range": [
+      7,
+      300
+    ],
+    "fps": "1000 / mean(frame_ms); each frame covers 1/60 second of simulation",
+    "includes": [
+      "solver and CFL substeps",
+      "per-frame finite check",
+      "full diagnostics every 10 frames and final frame",
+      "anisotropic surface extraction every frame",
+      "CUDA/OpenGL upload",
+      "height guides",
+      "ImGui UI",
+      "draw and window swap",
+      "end-of-frame CUDA and OpenGL completion"
+    ],
+    "excludes": [
+      "process/model/viewer startup",
+      "first six warmup frames",
+      "per-frame console output after the timed frame",
+      "final screenshot and report writing"
+    ],
+    "phase_attribution": "CPU wall-clock intervals without per-phase GPU fences; queued GPU work can cross phase boundaries",
+    "runs_in_separate_processes": true
+  },
+  "preview": {
+    "entrypoint": "examples/dam_break/ivpsph_preview.py",
+    "target_particles": 50000,
+    "actual_particles": 50232,
+    "resolution": [
+      1280,
+      720
+    ],
+    "surface_voxel_size_m": 0.012,
+    "omega": 20.0,
+    "cg_relative_tolerance": 0.1,
+    "cg_batch_size": 2,
+    "density_tolerance": 0.001,
+    "max_outer_iterations": 50,
+    "max_cg_iterations": 100,
+    "base_substeps": 4,
+    "cfl_factor": 0.4,
+    "cfl_length": "kernel support radius h=2*spacing",
+    "precision_tradeoff": "Inner CG tolerance is relaxed from the reference default 1e-4 to 0.1. Outer mean positive linear-predicted compression tolerance stays 0.001. Trajectories need not match the reference."
+  },
+  "performance_runs": [
+    {
+      "method": "Complete simulation + diagnostics + surface + upload + draw; GPU fence at frame end",
+      "synchronized_phases": false,
+      "ui": true,
+      "particles": 50232,
+      "scene": "standard",
+      "resolution": [
+        1280,
+        720
+      ],
+      "completed_frames": 300,
+      "simulation_seconds": 5.0,
+      "surface_reconstructions": 300,
+      "surface_settings": {
+        "enabled": true,
+        "parameters": {
+          "voxel_size": 0.012,
+          "max_grid_cells": 1975050,
+          "kernel_radius": 0.012,
+          "threshold": 0.441,
+          "smooth_lambda": 0.0,
+          "anisotropic": true,
+          "kernel_scale": 0.801,
+          "anisotropy_ratio": 12.768,
+          "anisotropy_scale": 1.338,
+          "anisotropy_min_neighbors": 4,
+          "anisotropy_binning": true,
+          "anisotropy_strength": 0.871,
+          "field_smooth_iterations": 1,
+          "field_smooth_radius": 2,
+          "field_mode": "density",
+          "redistance_iterations": 0,
+          "mesh_smooth_iterations": 1
+        },
+        "cuda_graph": true,
+        "extractions": 300,
+        "final_triangles": 63592,
+        "usd_path": null,
+        "usd_samples": 0,
+        "max_triangles": 0,
+        "frame_samples": []
+      },
+      "frame_latency_ms": {
+        "p50": 28.54185295291245,
+        "p95": 34.140859940089285,
+        "p99": 35.547482408583164,
+        "maximum": 36.080203019082546
+      },
+      "physics": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.018240002915263176,
+          "smoothing_length_coff": 2.0,
+          "omega": 20.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.1,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "cg_batch_size": 2,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA projection and batched CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "measured_frames": 294,
+      "warmup_frames": 6,
+      "target_fps": 35.0,
+      "target_met": true,
+      "rendered_blue_pixels": 514609,
+      "mean": {
+        "solve_ms": 22.639490790715833,
+        "diagnostics_ms": 0.3148937775265603,
+        "surface_ms": 1.796675424668051,
+        "upload_ms": 0.14937945742945688,
+        "draw_ms": 2.5842923997286835,
+        "frame_ms": 27.628163479230537,
+        "total_ms": 27.628163479230537,
+        "fps": 36.19495015482117
+      },
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      },
+      "name": "desktop",
+      "display": "X11 desktop window via GLX",
+      "raw_local_path": "examples/dam_break/output/ivpsph_realtime/desktop.json",
+      "offscreen": false,
+      "framebuffer_resolution": [
+        1280,
+        720
+      ],
+      "measured_last_substep_max_predicted_density_error": 0.0009997165139530252,
+      "last_60_frames_fps": 32.67340368438902,
+      "frames_over_35fps_budget": 146
+    },
+    {
+      "method": "Complete simulation + diagnostics + surface + upload + draw; GPU fence at frame end",
+      "synchronized_phases": false,
+      "ui": true,
+      "particles": 50232,
+      "scene": "standard",
+      "resolution": [
+        1280,
+        720
+      ],
+      "completed_frames": 300,
+      "simulation_seconds": 5.0,
+      "surface_reconstructions": 300,
+      "surface_settings": {
+        "enabled": true,
+        "parameters": {
+          "voxel_size": 0.012,
+          "max_grid_cells": 1975050,
+          "kernel_radius": 0.012,
+          "threshold": 0.441,
+          "smooth_lambda": 0.0,
+          "anisotropic": true,
+          "kernel_scale": 0.801,
+          "anisotropy_ratio": 12.768,
+          "anisotropy_scale": 1.338,
+          "anisotropy_min_neighbors": 4,
+          "anisotropy_binning": true,
+          "anisotropy_strength": 0.871,
+          "field_smooth_iterations": 1,
+          "field_smooth_radius": 2,
+          "field_mode": "density",
+          "redistance_iterations": 0,
+          "mesh_smooth_iterations": 1
+        },
+        "cuda_graph": true,
+        "extractions": 300,
+        "final_triangles": 63592,
+        "usd_path": null,
+        "usd_samples": 0,
+        "max_triangles": 0,
+        "frame_samples": []
+      },
+      "frame_latency_ms": {
+        "p50": 27.596992440521717,
+        "p95": 33.280979981645935,
+        "p99": 34.798792633228004,
+        "maximum": 35.709414165467024
+      },
+      "physics": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.018240002915263176,
+          "smoothing_length_coff": 2.0,
+          "omega": 20.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.1,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "cg_batch_size": 2,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA projection and batched CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "measured_frames": 294,
+      "warmup_frames": 6,
+      "target_fps": 35.0,
+      "target_met": true,
+      "rendered_blue_pixels": 514609,
+      "mean": {
+        "solve_ms": 22.171052630521913,
+        "diagnostics_ms": 0.30150039907114035,
+        "surface_ms": 1.8011955385964338,
+        "upload_ms": 0.1512803058108302,
+        "draw_ms": 2.365881401323238,
+        "frame_ms": 26.92854499482379,
+        "total_ms": 26.92854499482379,
+        "fps": 37.135314967526845
+      },
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      },
+      "name": "final_ui_1",
+      "display": "EGL offscreen window with actual ImGui rendering",
+      "raw_local_path": "examples/dam_break/output/ivpsph_realtime/final_ui_1.json",
+      "measured_last_substep_max_predicted_density_error": 0.0009997165139530252,
+      "last_60_frames_fps": 33.17475640746276,
+      "frames_over_35fps_budget": 129
+    },
+    {
+      "method": "Complete simulation + diagnostics + surface + upload + draw; GPU fence at frame end",
+      "synchronized_phases": false,
+      "ui": true,
+      "particles": 50232,
+      "scene": "standard",
+      "resolution": [
+        1280,
+        720
+      ],
+      "completed_frames": 300,
+      "simulation_seconds": 5.0,
+      "surface_reconstructions": 300,
+      "surface_settings": {
+        "enabled": true,
+        "parameters": {
+          "voxel_size": 0.012,
+          "max_grid_cells": 1975050,
+          "kernel_radius": 0.012,
+          "threshold": 0.441,
+          "smooth_lambda": 0.0,
+          "anisotropic": true,
+          "kernel_scale": 0.801,
+          "anisotropy_ratio": 12.768,
+          "anisotropy_scale": 1.338,
+          "anisotropy_min_neighbors": 4,
+          "anisotropy_binning": true,
+          "anisotropy_strength": 0.871,
+          "field_smooth_iterations": 1,
+          "field_smooth_radius": 2,
+          "field_mode": "density",
+          "redistance_iterations": 0,
+          "mesh_smooth_iterations": 1
+        },
+        "cuda_graph": true,
+        "extractions": 300,
+        "final_triangles": 63592,
+        "usd_path": null,
+        "usd_samples": 0,
+        "max_triangles": 0,
+        "frame_samples": []
+      },
+      "frame_latency_ms": {
+        "p50": 28.11929606832564,
+        "p95": 33.78717270679772,
+        "p99": 35.51654869224876,
+        "maximum": 36.163599230349064
+      },
+      "physics": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.018240002915263176,
+          "smoothing_length_coff": 2.0,
+          "omega": 20.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.1,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "cg_batch_size": 2,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA projection and batched CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "measured_frames": 294,
+      "warmup_frames": 6,
+      "target_fps": 35.0,
+      "target_met": true,
+      "rendered_blue_pixels": 514609,
+      "mean": {
+        "solve_ms": 22.246517286933706,
+        "diagnostics_ms": 0.30049043834260125,
+        "surface_ms": 1.8157137646561576,
+        "upload_ms": 0.15281079032895517,
+        "draw_ms": 2.311269827123706,
+        "frame_ms": 26.962815939138334,
+        "total_ms": 26.962815939138334,
+        "fps": 37.088114322229714
+      },
+      "environment": {
+        "python": "3.12.13",
+        "newton": "1.7.0",
+        "warp": "1.19.0",
+        "device": "cuda:0"
+      },
+      "name": "final_ui_2",
+      "display": "EGL offscreen window with actual ImGui rendering",
+      "raw_local_path": "examples/dam_break/output/ivpsph_realtime/final_ui_2.json",
+      "measured_last_substep_max_predicted_density_error": 0.0009997165139530252,
+      "last_60_frames_fps": 32.55906892436526,
+      "frames_over_35fps_budget": 137
+    }
+  ],
+  "numerical_validation": [
+    {
+      "scene": "standard",
+      "particles": 50232,
+      "initial_position_sha256": "c7bf6fbec127e2e585491535d7eff163e223cf65addd33c45852feb703603423",
+      "completed_frames": 300,
+      "simulation_seconds": 5.0,
+      "config": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.018240002915263176,
+          "smoothing_length_coff": 2.0,
+          "omega": 20.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.1,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "cg_batch_size": 2,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA projection and batched CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "metrics_rows_including_initial": 301,
+      "all_recorded_states_finite": true,
+      "all_recorded_last_substeps_converged": true,
+      "all_recorded_last_substep_cg_converged": true,
+      "max_recorded_predicted_density_error": 0.0009997165139530252,
+      "final_metrics": {
+        "frame": 300,
+        "simulation_time": 5.0,
+        "substeps": 4,
+        "total_substeps": 1687,
+        "finite": true,
+        "speed_max": 3.330876111984253,
+        "height_mean": 0.11700191348791122,
+        "height_min": 0.009120001457631588,
+        "height_max": 0.34289199113845825,
+        "density_mean": 991.951904296875,
+        "density_min": 318.3099060058594,
+        "density_max": 1059.144775390625,
+        "projection_outer_iterations": 3,
+        "projection_cg_iterations": 15,
+        "predicted_density_error": 0.0009997165139530252,
+        "projection_converged": true,
+        "projection_cg_converged": true
+      },
+      "raw_local_directory": "examples/dam_break/output/ivpsph_realtime/validation_standard"
+    },
+    {
+      "scene": "double",
+      "particles": 49400,
+      "initial_position_sha256": "11d4e83e869cf044ff2809ecdeb032e498b26cc05d238b62921ec4a6c8b0e722",
+      "completed_frames": 180,
+      "simulation_seconds": 3.0,
+      "config": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.020027028396725655,
+          "smoothing_length_coff": 2.0,
+          "omega": 20.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.1,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "cg_batch_size": 2,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.2
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA projection and batched CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "metrics_rows_including_initial": 181,
+      "all_recorded_states_finite": true,
+      "all_recorded_last_substeps_converged": true,
+      "all_recorded_last_substep_cg_converged": true,
+      "max_recorded_predicted_density_error": 0.0009985142687238835,
+      "final_metrics": {
+        "frame": 180,
+        "simulation_time": 3.0,
+        "substeps": 4,
+        "total_substeps": 994,
+        "finite": true,
+        "speed_max": 1.7688407897949219,
+        "height_mean": 0.15582938492298126,
+        "height_min": 0.010013514198362827,
+        "height_max": 0.4141031503677368,
+        "density_mean": 994.857421875,
+        "density_min": 440.2298278808594,
+        "density_max": 1040.4366455078125,
+        "projection_outer_iterations": 4,
+        "projection_cg_iterations": 21,
+        "predicted_density_error": 0.0008757035166224231,
+        "projection_converged": true,
+        "projection_cg_converged": true
+      },
+      "raw_local_directory": "examples/dam_break/output/ivpsph_realtime/validation_double"
+    },
+    {
+      "scene": "tall",
+      "particles": 50568,
+      "initial_position_sha256": "e876cc0b9b5946e2767218ef8d31b952aa10957d1f802996cc0b7e19f8e23f07",
+      "completed_frames": 180,
+      "simulation_seconds": 3.0,
+      "config": {
+        "method": "ivpsph",
+        "config": {
+          "particle_length": 0.01801411807537079,
+          "smoothing_length_coff": 2.0,
+          "omega": 20.0,
+          "density_tolerance": 0.001,
+          "max_outer_iterations": 50,
+          "cg_relative_tolerance": 0.1,
+          "cg_absolute_tolerance": 1e-12,
+          "max_cg_iterations": 100,
+          "diagonal_epsilon": 1e-06,
+          "neighbor_capacity": 64,
+          "use_cuda_graph": true,
+          "cg_batch_size": 2,
+          "bound_lo": [
+            -1.2,
+            -0.28,
+            0.0
+          ],
+          "bound_hi": [
+            1.2,
+            0.28,
+            1.8
+          ],
+          "boundary_particles": true,
+          "boundary_density": 1000.0,
+          "boundary_restitution": 0.0,
+          "fail_on_nonconvergence": true
+        },
+        "material": {
+          "rest_density": 1000.0,
+          "viscosity": 1e-06
+        },
+        "frame_dt": 0.016666666666666666,
+        "base_substeps": 4,
+        "time_step": "CFL, complete frame",
+        "solver_execution": "CUDA projection and batched CG graph",
+        "cfl_factor": 0.4,
+        "cfl_length": "kernel support radius"
+      },
+      "metrics_rows_including_initial": 181,
+      "all_recorded_states_finite": true,
+      "all_recorded_last_substeps_converged": true,
+      "all_recorded_last_substep_cg_converged": true,
+      "max_recorded_predicted_density_error": 0.000997709276918018,
+      "final_metrics": {
+        "frame": 180,
+        "simulation_time": 3.0,
+        "substeps": 6,
+        "total_substeps": 1448,
+        "finite": true,
+        "speed_max": 5.132175922393799,
+        "height_mean": 0.1445697546005249,
+        "height_min": 0.009007059037685394,
+        "height_max": 1.2041833400726318,
+        "density_mean": 976.7041625976562,
+        "density_min": 318.3099060058594,
+        "density_max": 1095.9912109375,
+        "projection_outer_iterations": 3,
+        "projection_cg_iterations": 15,
+        "predicted_density_error": 0.0006480234996355548,
+        "projection_converged": true,
+        "projection_cg_converged": true
+      },
+      "raw_local_directory": "examples/dam_break/output/ivpsph_realtime/validation_tall"
+    }
+  ],
+  "tests": [
+    {
+      "command": "python -m unittest unit_test.unit_test_ivpsph unit_test.unit_test_dam_break -v",
+      "python": "3.12.13",
+      "newton": "1.7.0",
+      "warp": "1.19.0",
+      "tests": 27,
+      "passed": 27,
+      "skipped": 0
+    },
+    {
+      "command": "python -m unittest unit_test.unit_test_ivpsph -v",
+      "python": "3.13.5",
+      "newton": "1.5.0",
+      "warp": "1.16.0",
+      "tests": 17,
+      "passed": 16,
+      "skipped": 1,
+      "skip_reason": "ParticleSurface is absent in Newton 1.5.0"
+    }
+  ],
+  "limitations": [
+    "Measured desktop average exceeds 35 FPS; P95 frame time exceeds 1000/35 ms, so this is not a locked 35 FPS result.",
+    "Results apply to the preview parameters, not the high-accuracy 1e-4 inner CG tolerance or the 400k-particle reference scene.",
+    "Density threshold bounds mean positive linear-predicted compression, not every particle density or actual volume error.",
+    "Numerical metrics record the last substep of each display frame; fail_on_nonconvergence remains enabled on every substep.",
+    "No long-term settled-volume or paper-performance equivalence claim is made."
+  ]
+}

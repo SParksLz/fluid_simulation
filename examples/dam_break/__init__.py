@@ -1,1 +1,1 @@
-"""A shared APIC water-column scene for all four fluid solvers."""
+"""Shared dam-break scenes for Newton fluid solvers."""

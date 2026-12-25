@@ -1,0 +1,251 @@
+{
+  "date": "2026-12-25",
+  "hardware": "NVIDIA GeForce RTX 4090",
+  "tests": [
+    {
+      "python": "3.12.14",
+      "newton": "1.6.0",
+      "warp": "1.17.0",
+      "suites": "IVPSPH, shared dam break, original DFSPH",
+      "passed": 30
+    },
+    {
+      "python": "3.12.13",
+      "newton": "1.8.0",
+      "warp": "1.19.0",
+      "suites": "IVPSPH, shared dam break, original DFSPH",
+      "passed": 30
+    },
+    {
+      "python": "3.12.13",
+      "newton": "1.8.0",
+      "warp": "1.19.0",
+      "suites": "APIC mixing, tank, surface, RTX, SSFR",
+      "passed": 46
+    },
+    {
+      "python": "3.12.13",
+      "newton": "1.8.0",
+      "warp": "1.19.0",
+      "suites": "APIC",
+      "passed": 3
+    }
+  ],
+  "test_notes": "Fresh export of selected files over main. Run APIC, mixing and dam-break suites in separate processes. With CUDA hidden, 13 IVPSPH tests passed and 5 GPU tests were skipped on Newton 1.6.0.",
+  "measurement": "Simulations use 60 frames per simulated second, four base substeps and adaptive CFL. Metrics sample the last substep of each frame. Predicted density error is mean positive linearized compression over dynamic particles. Per-particle and long-term volume errors are outside this check.",
+  "runs": [
+    {
+      "command": "python examples/dam_break/ivpsph.py --particles 10000 --frames 180 --no-viewer --no-surface --metrics-every 1",
+      "environment": {
+        "python": "3.12.14",
+        "newton": "1.6.0",
+        "warp": "1.17.0",
+        "device": "cuda:0"
+      },
+      "scene": "standard",
+      "particles": 9936,
+      "frames": 180,
+      "simulated_seconds": 3.0,
+      "substeps": 737,
+      "execution": "CUDA projection and batched CG graph",
+      "omega": 10.0,
+      "cg_relative_tolerance": 0.0001,
+      "density_tolerance": 0.001,
+      "finite_all_frames": true,
+      "last_substep_outer_and_cg_converged_all_frames": true,
+      "peak_frame_sampled_predicted_compression": 0.0009981395643239653
+    },
+    {
+      "command": "python examples/dam_break/ivpsph_double.py --particles 10000 --frames 180 --no-viewer --no-surface --metrics-every 1",
+      "environment": {
+        "python": "3.12.14",
+        "newton": "1.6.0",
+        "warp": "1.17.0",
+        "device": "cuda:0"
+      },
+      "scene": "double",
+      "particles": 9900,
+      "frames": 180,
+      "simulated_seconds": 3.0,
+      "substeps": 740,
+      "execution": "CUDA projection and batched CG graph",
+      "omega": 10.0,
+      "cg_relative_tolerance": 0.0001,
+      "density_tolerance": 0.001,
+      "finite_all_frames": true,
+      "last_substep_outer_and_cg_converged_all_frames": true,
+      "peak_frame_sampled_predicted_compression": 0.0009994899388129966
+    },
+    {
+      "command": "python examples/dam_break/ivpsph_tall.py --particles 10000 --frames 180 --no-viewer --no-surface --metrics-every 1",
+      "environment": {
+        "python": "3.12.14",
+        "newton": "1.6.0",
+        "warp": "1.17.0",
+        "device": "cuda:0"
+      },
+      "scene": "tall",
+      "particles": 9600,
+      "frames": 180,
+      "simulated_seconds": 3.0,
+      "substeps": 855,
+      "execution": "CUDA projection and batched CG graph",
+      "omega": 10.0,
+      "cg_relative_tolerance": 0.0001,
+      "density_tolerance": 0.001,
+      "finite_all_frames": true,
+      "last_substep_outer_and_cg_converged_all_frames": true,
+      "peak_frame_sampled_predicted_compression": 0.0009997558277194832
+    },
+    {
+      "command": "python examples/dam_break/ivpsph.py --particles 400000 --frames 300 --no-viewer --no-surface --metrics-every 1",
+      "environment": {
+        "python": "3.12.14",
+        "newton": "1.6.0",
+        "warp": "1.17.0",
+        "device": "cuda:0"
+      },
+      "scene": "standard",
+      "particles": 401856,
+      "frames": 300,
+      "simulated_seconds": 5.0,
+      "substeps": 3839,
+      "execution": "CUDA projection and batched CG graph",
+      "omega": 10.0,
+      "cg_relative_tolerance": 0.0001,
+      "density_tolerance": 0.001,
+      "finite_all_frames": true,
+      "last_substep_outer_and_cg_converged_all_frames": true,
+      "peak_frame_sampled_predicted_compression": 0.000997648520763819
+    },
+    {
+      "command": "python examples/dam_break/ivpsph_preview.py --particles 50000 --frames 300 --no-viewer --no-surface --metrics-every 1",
+      "environment": {
+        "python": "3.12.14",
+        "newton": "1.6.0",
+        "warp": "1.17.0",
+        "device": "cuda:0"
+      },
+      "scene": "standard",
+      "particles": 50232,
+      "frames": 300,
+      "simulated_seconds": 5.0,
+      "substeps": 1687,
+      "execution": "CUDA projection and batched CG graph",
+      "omega": 20.0,
+      "cg_relative_tolerance": 0.1,
+      "density_tolerance": 0.001,
+      "finite_all_frames": true,
+      "last_substep_outer_and_cg_converged_all_frames": true,
+      "peak_frame_sampled_predicted_compression": 0.0009997165139530252
+    },
+    {
+      "command": "python examples/dam_break/ivpsph.py --device cpu --particles 1000 --frames 30 --no-viewer --no-surface --metrics-every 1",
+      "environment": {
+        "python": "3.12.14",
+        "newton": "1.6.0",
+        "warp": "1.17.0",
+        "device": "cpu"
+      },
+      "scene": "standard",
+      "particles": 1056,
+      "frames": 30,
+      "simulated_seconds": 0.5,
+      "substeps": 120,
+      "execution": "plain launches",
+      "omega": 10.0,
+      "cg_relative_tolerance": 0.0001,
+      "density_tolerance": 0.001,
+      "finite_all_frames": true,
+      "last_substep_outer_and_cg_converged_all_frames": true,
+      "peak_frame_sampled_predicted_compression": 0.000996746490722506
+    },
+    {
+      "command": "python examples/dam_break/run.py --solver ivpsph --scene double --ivpsph-no-cuda-graph --usd-every 7 --usd examples/dam_break/output/ivpsph_double/particles.usdc --particles 10000 --frames 30 --no-viewer --no-surface --metrics-every 1",
+      "environment": {
+        "python": "3.12.14",
+        "newton": "1.6.0",
+        "warp": "1.17.0",
+        "device": "cuda:0"
+      },
+      "scene": "double",
+      "particles": 9900,
+      "frames": 30,
+      "simulated_seconds": 0.5,
+      "substeps": 144,
+      "execution": "plain launches",
+      "omega": 10.0,
+      "cg_relative_tolerance": 0.0001,
+      "density_tolerance": 0.001,
+      "finite_all_frames": true,
+      "last_substep_outer_and_cg_converged_all_frames": true,
+      "peak_frame_sampled_predicted_compression": 0.0009820287687217024
+    }
+  ],
+  "egl_preview": {
+    "environment": {
+      "python": "3.12.14",
+      "newton": "1.6.0",
+      "warp": "1.17.0",
+      "device": "cuda:0"
+    },
+    "particles": 50232,
+    "scene": "standard",
+    "resolution": [
+      1280,
+      720
+    ],
+    "ui": true,
+    "offscreen": true,
+    "completed_frames": 300,
+    "simulation_seconds": 5.0,
+    "surface_reconstructions": 300,
+    "warmup_frames": 6,
+    "measured_frames": 294,
+    "frame_latency_ms": {
+      "p50": 25.388954993104562,
+      "p95": 28.880515992932487,
+      "p99": 29.911367593158502,
+      "maximum": 31.060490990057588
+    },
+    "average_frame_ms": 24.20102910940111,
+    "average_fps": 41.3205568853905,
+    "final_triangles": 63592,
+    "command": "PYOPENGL_PLATFORM=egl PYGLET_HEADLESS=1 python examples/dam_break/benchmark.py --solver ivpsph --particles 50000 --surface --surface-voxel-size 0.012 --with-ui --width 1280 --height 720 --ivpsph-omega 20 --ivpsph-cg-relative-tolerance 0.1 --ivpsph-cg-batch-size 2 --frames 300 --warmup 6"
+  },
+  "usd_readback": {
+    "particles_double_frames": [
+      0,
+      7,
+      14,
+      21,
+      28,
+      30
+    ],
+    "surface_tall_frames": [
+      0,
+      4,
+      8,
+      10
+    ],
+    "surface_tall_triangles": [
+      12384,
+      12528,
+      12284,
+      12180
+    ],
+    "surface_voxel_size": 0.025,
+    "other_solvers": [
+      "apic",
+      "wcsph",
+      "dfsph",
+      "pbf"
+    ],
+    "other_solvers_surface_frames": [
+      0,
+      3,
+      4
+    ],
+    "checks": "Finite particle positions within tank, valid mesh topology, normals, extents, material and time samples. Tall column particle positions matched exactly with surface graph enabled or disabled. Sorted vertex coordinates agreed within 3e-5 m absolute tolerance."
+  }
+}
